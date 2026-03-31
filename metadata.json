@@ -1,0 +1,5 @@
+{
+  "name": "Poshan Export Tool",
+  "description": "A Python desktop tool for automating child data extraction from Android apps using ADB and OCR, exporting to Excel. Features Gemini AI integration for enhanced data verification and correction of Name and DOB.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poshan Export Tool</title>
+    <script>
+      // Prevent libraries from overwriting window.fetch, which is read-only in this environment.
+      (function() {
+        // Define a safe global object that inherits from window but allows local property assignments.
+        // This prevents "TypeError: Cannot set property fetch of #<Window> which has only a getter"
+        // when libraries try to polyfill fetch on the global object.
+        if (typeof window.global === 'undefined') {
+          window.global = Object.create(window);
+        }
+
+        // Suppress the specific TypeError that occurs when polyfills try to overwrite read-only fetch.
+        window.addEventListener('error', function(e) {
+          if (e.message && (e.message.includes('fetch') || e.message.includes('getter')) && (e.message.includes('property') || e.message.includes('set'))) {
+            console.warn('Suppressed fetch assignment error:', e.message);
+            e.preventDefault();
+            return true;
+          }
+        }, true);
+
+        const originalFetch = window.fetch;
+        const protect = (obj) => {
+          if (!obj) return;
+          try {
+            // Try to redefine it to be configurable and writable if possible
+            Object.defineProperty(obj, 'fetch', {
+              value: originalFetch,
+              writable: true,
+              configurable: true,
+              enumerable: true
+            });
+          } catch (e) {
+            // If it's already non-configurable, we can't redefine it.
+            // But we can try to add a setter if it's just a getter.
+            try {
+              Object.defineProperty(obj, 'fetch', {
+                get: function() { return originalFetch; },
+                set: function(v) { 
+                  console.warn('Blocked attempt to overwrite fetch');
+                },
+                configurable: true
+              });
+            } catch (e2) {
+              // Still failed. Browser is very strict.
+            }
+          }
+        };
+        protect(window);
+        if (typeof Window !== 'undefined') protect(Window.prototype);
+        if (typeof self !== 'undefined') protect(self);
+        if (typeof globalThis !== 'undefined') protect(globalThis);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
